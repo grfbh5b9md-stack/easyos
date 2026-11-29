@@ -1,7 +1,14 @@
-# build outputs
-/build/
-/easyos-src.zip
-
-# downloaded packages, kernel, extracted trees
+# downloaded packages + kernel cache (redownloadable with `make fetch`)
 /.cache/
+
+# intermediate build tree; the finished images below are tracked
+/build/*
+!/build/easyos.qcow2
+!/build/easyos-usb.img
+!/build/easyos-initramfs.cpio.gz
+!/build/vmlinuz
+
+/easyos-src.zip
 .DS_Store
+
+# the 128 MB raw image goes through git-lfs (GitHub rejects >100 MB)
