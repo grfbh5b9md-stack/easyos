@@ -1,8 +1,10 @@
 # easyOS
 
-一个能真正启动的简易 Linux 系统：官方内核 + GNU 用户空间 + Xorg + 我手写的桌面。
-没有发行版、没有 systemd——内核、一个 shell 脚本写的 init、一个精简的 X 服务器，
-和一个自己画像素的桌面客户端。
+[![build](https://github.com/grfbh5b9md-stack/easyos/actions/workflows/build.yml/badge.svg)](https://github.com/grfbh5b9md-stack/easyos/actions/workflows/build.yml)
+
+一个能真正启动的简易 Linux 系统：官方内核 + GNU 用户空间 + Xorg + 一个现代感的轻量桌面。
+没有发行版、没有 systemd——内核、一个 shell 脚本写的 init、一个只当渲染表面的 X 服务器，
+以及自己烘的启动画面、壁纸和图标。
 
 ![desktop](docs/screen-desktop.png)
 
@@ -151,3 +153,17 @@ build/              产物：vmlinuz、initramfs.cpio.gz、easyos-usb.img、root
 - 加应用：在 `easyde.c` 里加一个 `APP_*`、一个绘制函数、一个 dock 图标即可
 - 加持久化：init 里把 `/dev/vda2` 挂到 `/home`，界面里把文件管理器指向它
 - 加 X11：装 `xorg-server` + `xterm`，`easyDE` 就退化成启动器
+
+## 许可
+
+`src/` 与 `scripts/` 以 MIT 授权（见 [LICENSE](LICENSE)）。
+
+内核（linux-lts）与用户空间来自 Alpine Linux，各自遵循其原有许可（GPL-2.0 等）；
+本仓库只是把它们组装成一个可启动镜像，并不修改这些组件。
+
+## 构建产物
+
+推送到 `main` 会触发 GitHub Actions：[build](.github/workflows/build.yml) 在干净的
+Ubuntu 上重新编译桌面、下载内核与软件包、生成磁盘镜像，并作为 artifact 上传；
+同时有一个可选任务在 QEMU 里真启动一次并截图（`boot-screenshot`）。
+打 `v*` 标签时，两个镜像会自动附加到 Release。

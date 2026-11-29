@@ -120,7 +120,21 @@ do_rootfs() {
 	# GTK's stock icons are SVG in Adwaita, and this image has no working SVG
 	# decoder - drop the scalable set so GTK falls back to the PNG sizes
 	rm -rf "$root"/usr/share/icons/Adwaita/scalable
-	sed -i 's/,scalable//g; s/scalable,//g' "$root"/usr/share/icons/Adwaita/index.theme 2>/dev/null || true
+	python3 - "$root/usr/share/icons/Adwaita/index.theme" <<'EOF'
+import sys
+p = sys.argv[1]
+try:
+    lines = open(p).read().split("\n")
+except OSError:
+    sys.exit(0)
+out = []
+for ln in lines:
+    if "scalable" in ln:
+        ln = ",".join(t for t in ln.split(",") if "scalable" not in t) if ln.startswith(("Directories", "ScaledDirectories", "Context")) and "=" in ln else ln
+        ln = ln.replace("scalable/", "")
+    out.append(ln)
+open(p, "w").write("\n".join(out))
+EOF
 
 	# passwd/group/shadow and a couple of dirs the GNU tools expect
 	mkdir -p "$root/usr/share/terminfo" "$root/etc/profile.d" "$root/root"
