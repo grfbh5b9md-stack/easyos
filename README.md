@@ -8,6 +8,21 @@
 
 ![desktop](docs/screen-desktop.png)
 
+## 直接下载镜像
+
+不用自己编译，成品都在仓库和 Release 里：
+
+| 文件 | 位置 | 用途 |
+|---|---|---|
+| `easyos-usb.img` | [Release v0.1](https://github.com/grfbh5b9md-stack/easyos/releases/tag/v0.1) | 128 MB，dd 到 U 盘，或当虚拟机的 IDE 磁盘 |
+| `build/easyos.qcow2` | 仓库 | 77 MB，UTM / QEMU 直接挂载 |
+| `build/easyos-initramfs.cpio.gz` | 仓库 | 62 MB，initramfs（含整个 rootfs） |
+| `build/vmlinuz` | 仓库 | 14 MB，内核 |
+
+> 128 MB 的 `.img` 超过 GitHub 单文件 100 MB 的硬限制，所以放在 Release 附件里；
+> 其余产物直接进仓库。`build/` 下的中间目录（rootfs、esp、bin）和 `.cache/`
+> 不入库——前者可由 `make` 重建，后者是 `make fetch` 下载的 Alpine 包缓存。
+
 ## 它是什么
 
 | 层 | 内容 | 来源 |
