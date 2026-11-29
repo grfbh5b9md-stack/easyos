@@ -1,0 +1,146 @@
+#!/bin/sh
+# easyOS / PID 1
+#
+# A deliberately small init: mount the pseudo filesystems, load the three or
+# four modules we need, hand tty1 to the GUI and tty2 to a GNU bash.
+# No systemd, no runlevels, no daemons.
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOME=/root
+TERM=linux
+export PATH HOME TERM
+
+msg() { printf '\033[1;36measyOS\033[0m %s\n' "$*"; }
+BB=/bin/busybox
+
+# ---------------------------------------------------------------- mounts
+mount -t proc     proc     /proc
+mount -t sysfs    sysfs    /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm /run /tmp /var/log
+mount -t devpts devpts /dev/pts
+mount -t tmpfs  -o mode=1777,nosuid,nodev tmpfs /dev/shm
+mount -t tmpfs  -o mode=0755 tmpfs /run
+
+echo easyos > /proc/sys/kernel/hostname
+
+# --------------------------------------------------------------- modules
+# /etc/modules.load lists .ko paths, ordered by scripts/mkmodules.py.
+if [ -f /etc/modules.load ]; then
+	while read -r ko; do
+		[ -n "$ko" ] || continue
+		err=$($BB insmod "$ko" 2>&1) || msg "module failed: ${ko##*/} ($err)"
+	done < /etc/modules.load
+	msg "modules  $(wc -l < /proc/modules) loaded"
+fi
+
+# ------------------------------------------------------------- userland
+[ -x /bin/bash ] && ln -sf bash /bin/sh
+
+# ------------------------------------------------------------------ boot
+fb=""
+[ -e /dev/fb0 ] && fb=/dev/fb0
+
+mode=auto
+for arg in $(cat /proc/cmdline); do
+	case "$arg" in
+	easyos.mode=*) mode="${arg#easyos.mode=}" ;;
+	esac
+done
+
+if [ -n "$fb" ]; then
+	# graphical boot: the splash owns the screen, diagnostics go to serial
+	[ -e /dev/ttyS0 ] && exec >/dev/ttyS0 2>&1
+else
+	printf '\033[H\033[2J'
+	printf '\033[1;36m'
+	cat <<'BANNER'
+        ___   _   ___  __  __  ___  ___
+       | __| /_\ / __| \ \/ / / _ \/ __|
+       | _| / _ \\__ \  >  < | (_) \__ \
+       |___/_/ \_\___/ /_/\_\ \___/|___/
+BANNER
+	printf '\033[0m'
+fi
+msg "kernel   $(uname -r) $(uname -m)"
+msg "memory   $(awk '/MemTotal/{printf "%d MiB", $2/1024}' /proc/meminfo)"
+if [ -n "$fb" ]; then
+	msg "display  $fb ($(cat /sys/class/graphics/fb0/virtual_size 2>/dev/null))"
+else
+	msg "display  none, falling back to text mode"
+fi
+msg "userland $(/bin/ls --version 2>/dev/null | head -1)"
+msg "shell    $(/bin/bash --version 2>/dev/null | head -1)"
+echo
+
+[ -n "$fb" ] || mode=text
+
+x11_available() {
+	[ -x /usr/bin/X ] && [ -x /usr/bin/easyde-x ]
+}
+
+start_x11() {
+	# libinput discovers devices through udev, not by scanning /dev
+	if [ -x /sbin/udevd ]; then
+		/sbin/udevd --daemon 2>/dev/null
+		/sbin/udevadm trigger --action=add 2>/dev/null
+		/sbin/udevadm settle 2>/dev/null
+		msg "udev     $(ls /run/udev/data 2>/dev/null | wc -l) devices"
+	fi
+
+	# -retro paints the classic X11 root weave, the way X ships
+	msg "starting Xorg on tty1 (retro root)"
+	setsid sh -c 'exec /usr/bin/X :0 -nolisten tcp vt1 -noreset -retro \
+		-logfile /dev/stderr </dev/tty1 >/dev/ttyS0 2>&1' &
+
+	i=0
+	while [ ! -S /tmp/.X11-unix/X0 ] && [ "$i" -lt 40 ]; do
+		sleep 0.2 2>/dev/null || sleep 1
+		i=$((i + 1))
+	done
+	msg "x11      $(ls /tmp/.X11-unix 2>/dev/null | tr '\n' ' ')"
+
+	if [ -x /usr/bin/fluxbox ]; then
+		msg "desktop  fluxbox + polybar + tint2"
+		setsid sh -c 'DISPLAY=:0 exec /usr/bin/fluxbox </dev/tty1 >/dev/ttyS0 2>&1' &
+	elif [ -x /usr/bin/easyde-x ]; then
+		msg "desktop  easyDE (x11 client)"
+		setsid sh -c 'DISPLAY=:0 exec /usr/bin/easyde-x </dev/tty1 >/dev/tty1 2>&1' &
+	fi
+
+	sleep 2
+	setsid sh -c 'DISPLAY=:0 sh /etc/easyos/desktop.sh </dev/tty1 >/dev/ttyS0 2>&1' &
+}
+
+case "$mode" in
+x11test)
+	msg "dri      $(ls /dev/dri 2>&1 | tr '\n' ' ')"
+	msg "starting Xorg test pattern on tty1"
+	setsid sh -c 'exec /usr/bin/X :0 -retro -nolisten tcp vt1 -logfile /dev/stderr </dev/tty1 >/dev/ttyS0 2>&1' &
+	sleep 4
+	;;
+gui|auto)
+	if x11_available; then
+		start_x11
+	else
+		msg "starting easyDE on tty1 (framebuffer)"
+		setsid sh -c 'exec /usr/bin/easyde </dev/tty1 >/dev/tty1 2>&1' &
+	fi
+	;;
+esac
+
+# tty2 always gets a real GNU shell
+setsid sh -c 'exec bash -i </dev/tty2 >/dev/tty2 2>&1' &
+
+if [ "$mode" = text ]; then
+	msg "starting easytui on tty1 (no framebuffer)"
+	setsid sh -c 'exec /usr/bin/easytui </dev/tty1 >/dev/tty1 2>&1' &
+else
+	msg "desktop on tty1, root shell on tty2 (Ctrl+Alt+F2)"
+fi
+
+# PID 1 must reap orphans, forever.
+while :; do
+	wait
+	sleep 1
+done

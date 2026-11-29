@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Exec=xterm -fa "DejaVu Sans Mono" -fs 12 -bg "#12161c" -fg "#d6dee8" -T files -e mc -S easyos
+Icon=/usr/share/easyos/icons/files.png
+Categories=System;FileManager;

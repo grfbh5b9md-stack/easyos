@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Exec=xclock -geometry 200x200
+Icon=/usr/share/easyos/icons/clock.png
+Categories=Utility;

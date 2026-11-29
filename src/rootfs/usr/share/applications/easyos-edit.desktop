@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Text Editor
+Exec=mousepad
+Icon=/usr/share/easyos/icons/edit.png
+Categories=Utility;TextEditor;

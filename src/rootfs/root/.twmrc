@@ -1,0 +1,22 @@
+# easyOS / twm - the window manager that ships with X11.
+# Deliberately kept close to stock twm: chunky borders, classic fonts,
+# a small menu on the root window and on the title bar.
+NoGrabServer
+RandomPlacement
+NoMenuShadows
+DecorateTransients
+
+Button1 = : root       : f.menu "easyos"
+Button3 = : root       : f.menu "easyos"
+Button1 = : title      : f.raise
+Button2 = : title      : f.lower
+Button1 = : iconmgr    : f.iconify
+
+Menu "easyos"
+{
+    "Terminal"    !"xterm -fa 'DejaVu Sans Mono' -fs 14 &"
+    "Clock"       !"xclock -geometry 160x160+40+40 &"
+    ""            f.separator
+    "Restart twm" f.restart
+    "Quit"        f.quit
+}

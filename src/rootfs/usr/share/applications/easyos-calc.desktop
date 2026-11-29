@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Exec=galculator
+Icon=/usr/share/easyos/icons/calc.png
+Categories=Utility;Calculator;

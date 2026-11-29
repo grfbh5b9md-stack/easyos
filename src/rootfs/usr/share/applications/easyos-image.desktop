@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Images
+Exec=xterm -fa "DejaVu Sans Mono" -fs 12 -bg "#12161c" -fg "#d6dee8" -T images -e feh -F /usr/share/easyos/wallpaper.png
+Icon=/usr/share/easyos/icons/image.png
+Categories=Graphics;

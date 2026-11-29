@@ -1,0 +1,5 @@
+NAME="easyOS"
+VERSION="0.1"
+ID=easyos
+PRETTY_NAME="easyOS 0.1 (GNU userland)"
+HOME_URL="https://example.invalid/easyos"

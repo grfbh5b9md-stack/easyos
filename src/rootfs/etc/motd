@@ -1,0 +1,8 @@
+
+  easyOS 0.1  -  GNU coreutils + bash on a stock Linux kernel
+  ------------------------------------------------------------------
+  tty1 : graphical desktop (easyDE)
+  tty2 : this shell            Ctrl+Alt+F1 / F2 to switch
+  try  : ls / ; cat /etc/os-release ; free -h ; uname -a
+         poweroff -f   (or just close the VM)
+

@@ -1,0 +1,6 @@
+session.screen0.toolbar.visible: false
+session.styleFile: /usr/share/fluxbox/styles/BlueNight
+session.screen0.tabs.usePixmap: true
+session.screen0.window.focus.alpha: 255
+session.screen0.window.unfocused.alpha: 235
+session.screen0.rootCommand: feh --bg-fill /usr/share/easyos/wallpaper.png

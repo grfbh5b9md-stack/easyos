@@ -1,0 +1,7 @@
+# build outputs
+/build/
+/easyos-src.zip
+
+# downloaded packages, kernel, extracted trees
+/.cache/
+.DS_Store

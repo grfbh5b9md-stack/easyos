@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=xterm -fa "DejaVu Sans Mono" -fs 14 -bg "#0b1119" -fg "#dfeaf5"
+Icon=/usr/share/easyos/icons/term.png
+Categories=System;TerminalEmulator;

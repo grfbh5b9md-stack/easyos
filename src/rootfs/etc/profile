@@ -1,0 +1,10 @@
+export TZ=${TZ:-Asia/Shanghai}
+# /etc/profile - easyOS
+export PS1='\[\e[1;36m\]easyos\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export EDITOR=nano
+export PAGER=less
+alias ls='ls --color=auto'
+alias ll='ls -lh --color=auto'
+alias grep='grep --color=auto'
+[ -f /etc/motd ] && cat /etc/motd
