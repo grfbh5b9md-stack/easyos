@@ -47,8 +47,8 @@ def brand(im, cell=20, alpha=205, color=(0x36, 0xd3, 0xe3)):
     """Stamp the easyOS block wordmark, same glyphs as the boot splash."""
     w, h = im.size
     lw, lh = 30 * cell, 5 * cell
-    x = int(w * 0.06)
-    y = int(h * 0.58)
+    x = (w - lw) // 2   # centred: a 4:3 screen crops the sides, not the mark
+    y = int(h * 0.56)
     layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     for r, row in enumerate(LOGO_ROWS):
