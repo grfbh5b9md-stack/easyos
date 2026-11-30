@@ -24,7 +24,7 @@ initramfs:
 	@sh scripts/build.sh initramfs
 
 # -------------------------------------------------------------------- apps
-apps: $(BUILD)/bin/easyde $(BUILD)/bin/easyde-x $(BUILD)/bin/easytui
+apps: $(BUILD)/bin/easyde $(BUILD)/bin/easyde-x $(BUILD)/bin/easytui $(BUILD)/bin/easyboot
 
 $(BUILD)/bin:
 	@mkdir -p $@
@@ -40,6 +40,12 @@ $(BUILD)/bin/easyde-x: src/gui/easyde.c src/gui/font8x16.h | $(BUILD)/bin
 	@$(ZIG) cc -target $(TARGET) -O2 -Wall -Wextra -Wno-unused-parameter \
 		-DUSE_X11 -I$(X11SYS)/usr/include -L$(X11SYS)/usr/lib \
 		-o $@ src/gui/easyde.c -lX11
+
+$(BUILD)/bin/easyboot: src/boot/easyboot.c src/gui/font8x16.h | $(BUILD)/bin
+	@echo "  CC  boot/easyboot"
+	@$(ZIG) cc -target $(TARGET) -O2 -Wall -Wextra -Wno-unused-parameter \
+		-I$(X11SYS)/usr/include -L$(X11SYS)/usr/lib -Isrc/gui \
+		-o $@ src/boot/easyboot.c -lX11
 
 $(BUILD)/bin/easytui: src/tui/tui.c | $(BUILD)/bin
 	@echo "  CC  tui/easytui"

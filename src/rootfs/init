@@ -88,6 +88,15 @@ start_x11() {
 		msg "udev     $(ls /run/udev/data 2>/dev/null | wc -l) devices"
 	fi
 
+	# first frame straight to the framebuffer: X is still seconds away.
+	# the fb device shows up a moment after devtmpfs, so wait for it briefly
+	if [ -x /usr/bin/easyboot ] && [ -e /dev/fb0 ]; then
+		msg "splash   framebuffer frame"
+		/usr/bin/easyboot --fb >/dev/ttyS0 2>&1 || msg "splash   fb failed: $?"
+	elif [ -x /usr/bin/easyboot ]; then
+		msg "splash   no /dev/fb0 yet, skipping the early frame"
+	fi
+
 	# -retro paints the classic X11 root weave, the way X ships
 	msg "starting Xorg on tty1 (retro root)"
 	setsid sh -c 'exec /usr/bin/X :0 -nolisten tcp vt1 -noreset -retro \
@@ -99,6 +108,11 @@ start_x11() {
 		i=$((i + 1))
 	done
 	msg "x11      $(ls /tmp/.X11-unix 2>/dev/null | tr '\n' ' ')"
+
+	# boot splash: drawn by us, on top of X, before the session starts
+	if [ -x /usr/bin/easyboot ]; then
+		DISPLAY=:0 /usr/bin/easyboot 2.2 >/dev/ttyS0 2>&1 || true
+	fi
 
 	if [ -x /usr/bin/fluxbox ]; then
 		msg "desktop  fluxbox + polybar + tint2"

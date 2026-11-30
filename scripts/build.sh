@@ -112,7 +112,7 @@ do_rootfs() {
 	chmod 755 "$root/init"
 
 	mkdir -p "$root/usr/bin"
-	for bin in easyde easyde-x easytui; do
+	for bin in easyde easyde-x easytui easyboot; do
 		[ -f "$BUILD/bin/$bin" ] && cp "$BUILD/bin/$bin" "$root/usr/bin/$bin"
 	done
 	chmod 755 "$root/usr/bin/"* 2>/dev/null || true

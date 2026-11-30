@@ -4,7 +4,6 @@
 # intermediate build tree; the finished images below are tracked
 /build/*
 !/build/easyos.qcow2
-!/build/easyos-usb.img
 !/build/easyos-initramfs.cpio.gz
 !/build/vmlinuz
 
